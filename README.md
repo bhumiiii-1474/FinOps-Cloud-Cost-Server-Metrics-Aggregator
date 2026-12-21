@@ -1,90 +1,351 @@
 # FinOps Cloud Cost & Server Metrics Aggregator
 
-Full-stack FinOps dashboard (React + Express + PostgreSQL) that puts server metrics
-(CPU, memory, disk, status) and cloud cost data in one place, flags underutilized
-resources with a rule-based engine, and estimates how much each fix would save.
+A full-stack FinOps dashboard that centralizes server performance metrics and cloud cost information in one platform. It helps monitor CPU, memory, disk utilization and server status, identify underutilized resources, generate optimization recommendations, and estimate potential cost savings using a rule-based recommendation engine.
 
-## What is implemented
+The application includes authentication, role-based data access, interactive visualizations, automated alerts, and downloadable PDF reports.
 
-| Feature | Where |
+## Key Features
+
+| Feature | Description |
 |---|---|
-| Centralized view of server metrics + cloud cost | `Dashboard.jsx`, `Servers.jsx`, `Costs.jsx` / `dashboardController.js`, `Server.js`, `Cost.js` |
-| Rule-based recommendation engine with savings estimate | `backend/services/recommendationEngine.js`, thresholds in `backend/config/rules.js`, `Recommendations.jsx` |
-| JWT authentication (bcrypt passwords, 1-day token) | `authController.js`, `middleware/authMiddleware.js` (applied to **every** `/api` route except `/api/auth`), frontend `ProtectedRoute` |
-| Per-user data (Admin sees all, User sees own) | `backend/utils/scope.js` |
-| Charts (line + bar, Recharts) | `MetricChart.jsx` - cost by service, daily spend, CPU/memory per server, usage trend |
-| Alerts generated from thresholds (CPU / memory / disk / inactivity), auto-resolved when fixed | `services/alertEngine.js`, `models/Alert.js` |
-| PDF reports (summary, recommendations, servers, costs, alerts) with authenticated download | `reportGeneratorController.js`, `Reports.jsx` |
+| Dashboard | Centralized overview of server metrics, cloud expenditure, alerts and potential savings. |
+| Server Monitoring | Monitor CPU usage, memory utilization, disk usage and server status. |
+| Cost Analysis | View cloud expenditure by service, daily spending trends and budget information. |
+| Recommendation Engine | Identifies underutilized and high-usage servers using configurable rules. |
+| Savings Estimation | Calculates estimated savings from server shutdown and instance downsizing recommendations. |
+| Authentication | Secure registration and login using JWT authentication and bcrypt password hashing. |
+| Role-Based Access | Admin users can access all data, while regular users can access their own records. |
+| Interactive Charts | Visualize cost trends and server performance using line and bar charts. |
+| Automated Alerts | Generates CPU, memory, disk and inactivity alerts based on configured thresholds. |
+| PDF Reports | Generate and download reports containing server information, costs, recommendations and alerts. |
 
-### Recommendation rules (editable in `backend/config/rules.js`)
+## Programming Languages
 
-| Condition | Recommendation | Estimated saving |
+- **JavaScript (ES6+):** Application logic, frontend interactions and backend development.
+- **SQL:** Database creation, table management, queries and relational data operations.
+- **HTML5:** Structure of the web application.
+- **CSS3:** Styling, layouts and responsive user interface design.
+
+## Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Frontend | React.js, JavaScript, HTML5, CSS3 |
+| Backend | Node.js, Express.js |
+| Database | PostgreSQL |
+| Authentication | JSON Web Token (JWT), bcrypt |
+| Data Visualization | Recharts |
+| API Communication | Axios, REST APIs |
+| Development Tools | Visual Studio Code, npm |
+| Version Control | Git, GitHub |
+| Database Management | pgAdmin, PostgreSQL |
+
+## System Architecture
+
+The application follows a client-server architecture.
+
+1. **Frontend Layer:** React.js provides the dashboard, login, registration, server monitoring, cost analysis, recommendations and reports interfaces.
+2. **Backend Layer:** Express.js handles REST API requests, authentication, authorization, business logic and communication with the database.
+3. **Database Layer:** PostgreSQL stores user accounts, server information, cost records, recommendations, alerts and report details.
+4. **Recommendation Layer:** A rule-based engine evaluates server utilization and recorded monthly costs to identify optimization opportunities.
+5. **Reporting Layer:** Generates PDF reports using application data.
+
+### Application Flow
+
+```text
+          React Frontend
+                |
+                | REST API Requests
+                |
+          Express Backend
+                |
+       +--------+---------+
+       |        |         |
+ Authentication Business  Report
+   & Access     Logic    Generation
+       |        |
+       +--------+
+                |
+          PostgreSQL
+                |
+       Server & Cost Data
+                |
+       Recommendation Engine
+                |
+       Alerts & Savings Estimates
+```
+
+## Recommendation Engine
+
+The recommendation engine evaluates server utilization, activity and monthly cost using configurable rules defined in:
+
+`backend/config/rules.js`
+
+| Condition | Recommendation | Estimated Saving |
 |---|---|---|
-| Stopped 30+ days | Delete Idle Server | 100% of monthly cost |
-| Running, CPU < 20% and memory < 30%, unused 7+ days | Shutdown Server | 100% |
-| Running, CPU < 20% and memory < 30%, used recently | Downsize Instance | 50% |
-| CPU or memory > 85% | High Usage - Upgrade | none (protects performance) |
-| Disk > 80% | Expand Storage | none |
-| otherwise | Running Normally | none |
+| Server stopped for 30 or more days | Delete Idle Server | 100% of monthly cost |
+| Running server with CPU below 20%, memory below 30%, and unused for 7 or more days | Shutdown Server | 100% |
+| Running server with CPU below 20% and memory below 30%, but recently used | Downsize Instance | 50% |
+| CPU or memory utilization above 85% | High Usage - Upgrade | No direct saving |
+| Disk utilization above 80% | Expand Storage | No direct saving |
+| None of the above conditions | Running Normally | No saving required |
 
-Savings are estimates computed from each server's recorded monthly cost.
+Savings are estimates calculated from the server's recorded monthly cost. Actual savings depend on the resources and billing arrangements in use.
 
-## Setup
+## Alerts and Monitoring
 
-Requirements: Node.js 18+, PostgreSQL 13+.
+The alert engine evaluates server utilization against configured thresholds.
 
-**1. Database** - create an empty DB, then run the script (paste it into pgAdmin's Query Tool, or use psql):
+- CPU usage alerts.
+- Memory utilization alerts.
+- Disk usage alerts.
+- Server inactivity alerts.
+- Automatic alert resolution when the relevant condition is fixed.
 
-    CREATE DATABASE finopsdb;
-    -- connect to finopsdb, then run the whole file:
-    psql -U postgres -d finopsdb -f database/finopsdb.sql
+Relevant implementation files:
 
-**2. Backend**
+- `backend/services/alertEngine.js`
+- `backend/models/Alert.js`
+- `backend/config/rules.js`
 
-    cd backend
-    npm install
-    cp .env.example .env        # then edit DB_PASSWORD and JWT_SECRET
-    npm run dev                 # http://localhost:5000
+## Authentication and Authorization
 
-**3. Frontend**
+The application implements:
 
-    cd frontend
-    npm install
-    npm run dev                 # http://localhost:5173
+- User registration and login.
+- Password hashing using bcrypt.
+- JWT-based authentication with a one-day token expiry.
+- Protected API routes.
+- Role-based access control.
+- Admin access to all records.
+- Regular user access restricted to their own records.
 
-(Or from the project root: `npm run install:all`, then `npm run dev:backend` / `npm run dev:frontend`.)
+Authentication-related implementation:
 
-### Demo logins
+- `backend/controllers/authController.js`
+- `backend/middleware/authMiddleware.js`
+- `backend/utils/scope.js`
+- `frontend/src/components/ProtectedRoute.jsx`
+- `frontend/src/utils/auth.js`
+
+## Project Structure
+
+```text
+FinOps-Cloud-Cost-Server-Metrics-Aggregator/
+│
+├── backend/
+│   ├── config/
+│   ├── controllers/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── services/
+│   ├── tests/
+│   ├── utils/
+│   ├── reports/
+│   ├── app.js
+│   ├── server.js
+│   ├── package.json
+│   └── .env.example
+│
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── service/
+│   │   └── utils/
+│   ├── package.json
+│   ├── package-lock.json
+│   └── .env.example
+│
+├── database/
+│   └── finopsdb.sql
+│
+├── package.json
+├── .gitignore
+└── README.md
+```
+
+## Installation and Setup
+
+### Prerequisites
+
+Install the following before running the application:
+
+- Node.js 18 or above
+- npm
+- PostgreSQL 13 or above
+- pgAdmin (optional, for database management)
+- Git
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/bhumiiii-1474/FinOps-Cloud-Cost-Server-Metrics-Aggregator.git
+cd FinOps-Cloud-Cost-Server-Metrics-Aggregator
+```
+
+### 2. Set Up the Database
+
+Create the PostgreSQL database:
+
+```sql
+CREATE DATABASE finopsdb;
+```
+
+Import the database schema and sample data:
+
+```bash
+psql -U postgres -d finopsdb -f database/finopsdb.sql
+```
+
+Alternatively, open `database/finopsdb.sql` in pgAdmin and execute the script after connecting to the `finopsdb` database.
+
+### 3. Configure the Backend
+
+```bash
+cd backend
+npm install
+```
+
+Create a local environment file from the example:
+
+```bash
+copy .env.example .env
+```
+
+Update the database credentials and JWT secret in `.env`.
+
+Example configuration:
+
+```env
+PORT=5000
+DB_USER=postgres
+DB_PASSWORD=your_postgresql_password
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=finopsdb
+JWT_SECRET=your_secure_secret
+```
+
+Use the actual variable names required by your `.env.example` file.
+
+Start the backend:
+
+```bash
+npm run dev
+```
+
+Backend URL:
+
+`http://localhost:5000`
+
+### 4. Configure the Frontend
+
+Open another terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Frontend URL:
+
+`http://localhost:5173`
+
+### 5. Run from the Project Root
+
+The root `package.json` also provides convenience scripts:
+
+```bash
+npm run install:all
+```
+
+Start the backend:
+
+```bash
+npm run dev:backend
+```
+
+Start the frontend in a separate terminal:
+
+```bash
+npm run dev:frontend
+```
+
+## Demo Login
 
 | Email | Password | Role |
 |---|---|---|
-| admin@gmail.com | admin123 | Admin (sees all data) |
-| bhumika14@gmail.com | 123456 | Admin |
+| admin@gmail.com | admin123 | Admin |
 
-New accounts created on the Register page are role `User`: they only see their own data,
-which starts empty - use **Servers -> + Add Server** to add some.
+These are demo credentials only. Change them before deploying the application publicly.
 
-## API (all except `/api/auth/*` need `Authorization: Bearer <token>`)
+Newly registered accounts receive the regular User role and can access their own records. Users can add server records through the Servers section.
 
-| Method | Route | Purpose |
+## API Documentation
+
+All API routes except `/api/auth/*` require JWT authentication using:
+
+```http
+Authorization: Bearer <token>
+```
+
+| Method | Endpoint | Purpose |
 |---|---|---|
-| POST | `/api/auth/register`, `/api/auth/login` | create account / get JWT |
-| GET | `/api/dashboard/summary` | totals, averages, open alerts, potential saving |
-| GET / POST | `/api/servers` | list / add servers |
-| GET | `/api/servers/cpu` | CPU, memory, disk per server |
-| GET | `/api/servers/:id/history` | usage trend for one server |
-| GET | `/api/servers/alerts` | re-evaluates rules, returns alerts |
-| GET | `/api/costs/chart`, `/services`, `/daily` | cost by service, budget table, daily trend |
-| GET | `/api/recommendations` | rule engine output + summary |
-| GET / POST | `/api/reports`, `/api/reports/generate` | list / generate PDF |
-| GET | `/api/reports/:id/download` | download a PDF (owner or Admin only) |
+| POST | `/api/auth/register` | Register a new user |
+| POST | `/api/auth/login` | Authenticate and obtain a JWT |
+| GET | `/api/dashboard/summary` | Retrieve dashboard statistics |
+| GET / POST | `/api/servers` | Retrieve or add servers |
+| GET | `/api/servers/cpu` | Retrieve CPU, memory and disk metrics |
+| GET | `/api/servers/:id/history` | Retrieve server usage history |
+| GET | `/api/servers/alerts` | Evaluate and retrieve server alerts |
+| GET | `/api/costs/chart` | Retrieve cost chart information |
+| GET | `/api/costs/services` | Retrieve service-wise cost information |
+| GET | `/api/costs/daily` | Retrieve daily spending information |
+| GET | `/api/recommendations` | Retrieve optimization recommendations |
+| GET / POST | `/api/reports` | Retrieve or create report records |
+| POST | `/api/reports/generate` | Generate a PDF report |
+| GET | `/api/reports/:id/download` | Download an authorized PDF report |
 
-## Tests
+## Testing
 
-    cd backend && npm test      # unit tests for the recommendation and alert rules
+Backend unit tests cover the recommendation engine and alert rules.
 
-## Notes
-- The data is demo data seeded by `database/finopsdb.sql`; there is no live connection to AWS/Azure/GCP billing APIs.
-  Metrics and costs are read from the database (add servers in the UI or insert rows).
-- Re-running `database/finopsdb.sql` resets all data. Never commit your real `.env`.
+Run the tests:
 
+```bash
+cd backend
+npm test
+```
+
+## Current Implementation and Limitations
+
+- The application uses PostgreSQL database records and sample data supplied through `database/finopsdb.sql`.
+- Server metrics and cost information are currently based on database records and demo data.
+- Live integration with AWS, Microsoft Azure and Google Cloud billing or monitoring APIs is not implemented.
+- The recommendation engine is rule-based; it does not use machine learning or predictive AI.
+- Estimated savings are calculated using recorded monthly server costs.
+- Running the SQL initialization script again resets the database data.
+
+## Future Enhancements
+
+- Integrate AWS CloudWatch for live server monitoring.
+- Integrate AWS Cost Explorer for actual cloud expenditure data.
+- Extend support for Azure and Google Cloud.
+- Add historical cost analysis and forecasting.
+- Introduce configurable budgets and cost threshold notifications.
+- Improve resource optimization recommendations using historical usage patterns.
+
+## Security Notes
+
+- Never commit the actual `.env` file.
+- Use strong JWT secrets and database passwords.
+- Change demo credentials before public deployment.
+- Keep environment variables and sensitive credentials private.
+
+## Author
+
+Developed as a FinOps and cloud resource monitoring project.
