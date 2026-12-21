@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../service/api";
+import { isAuthenticated } from "../utils/auth";
 import "./Login.css";
 
 function Login() {
@@ -12,6 +13,11 @@ function Login() {
   });
 
   const [loading, setLoading] = useState(false);
+
+  // already signed in -> straight to the dashboard
+  useEffect(() => {
+    if (isAuthenticated()) navigate("/dashboard", { replace: true });
+  }, [navigate]);
 
   const handleChange = (e) => {
     setFormData({
@@ -100,7 +106,7 @@ navigate("/dashboard");
 
         <div className="register-link">
 
-          Don't have an account?
+          Don&apos;t have an account?
 
           <Link to="/register">
 

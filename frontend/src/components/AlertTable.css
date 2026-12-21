@@ -60,3 +60,19 @@ padding:5px 12px;
 border-radius:20px;
 
 }
+
+/* severity badges */
+.sev{
+  padding:5px 12px;
+  border-radius:20px;
+  color:white;
+  font-size:13px;
+  font-weight:600;
+}
+.sev.critical{ background:#dc2626; }
+.sev.high{ background:#ea580c; }
+.sev.medium{ background:#d97706; }
+.sev.low{ background:#2563eb; }
+
+.alert-resolved td{ color:#9ca3af; }
+.alert-resolved .sev{ opacity:.55; }

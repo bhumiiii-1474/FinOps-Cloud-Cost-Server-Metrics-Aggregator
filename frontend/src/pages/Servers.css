@@ -96,3 +96,63 @@ border-radius:20px;
 font-size:14px;
 
 }
+
+.toolbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin:20px 0;
+}
+
+.toolbar h2{ margin:0; }
+
+.btn-primary{
+background:#2563eb;
+color:white;
+border:none;
+padding:10px 18px;
+border-radius:8px;
+font-weight:600;
+}
+.btn-primary:hover{ background:#1d4ed8; }
+
+.add-form{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+gap:12px;
+background:white;
+padding:20px;
+border-radius:12px;
+margin-bottom:20px;
+box-shadow:0 0 10px rgba(0,0,0,.08);
+}
+
+.add-form input,
+.add-form select{
+padding:10px;
+border:1px solid #d1d5db;
+border-radius:8px;
+font-size:14px;
+background:white;
+color:#111827;
+}
+
+.info-note{ color:#15803d; margin:0 0 15px; }
+
+.usage-warn{ color:#d97706; font-weight:700; }
+.usage-crit{ color:#dc2626; font-weight:700; }
+
+.history-bar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-top:30px;
+}
+.history-bar h3{ margin:0; }
+.history-bar select{
+padding:8px 12px;
+border-radius:8px;
+border:1px solid #d1d5db;
+background:white;
+color:#111827;
+}

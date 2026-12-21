@@ -1,14 +1,7 @@
-const express=require("express");
+const express = require("express");
+const router = express.Router();
+const { getSummary } = require("../controllers/dashboardController");
 
-const router=express.Router();
+router.get("/summary", getSummary);
 
-const dashboardController=require("../controllers/dashboardController");
-
-
-router.get(
-"/summary",
-dashboardController.getSummary
-);
-
-
-module.exports=router;
+module.exports = router;

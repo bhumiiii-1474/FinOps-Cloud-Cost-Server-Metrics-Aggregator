@@ -49,3 +49,14 @@ font-size:14px;
 color:gray;
 
 }
+
+.logout-btn{
+  margin-left:10px;
+  background:#fee2e2;
+  color:#b91c1c;
+  border:none;
+  padding:8px 14px;
+  border-radius:8px;
+  font-weight:600;
+}
+.logout-btn:hover{ background:#fecaca; }

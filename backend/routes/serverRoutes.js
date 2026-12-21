@@ -1,28 +1,11 @@
 const express = require("express");
-
 const router = express.Router();
+const { getServers, getUsage, getAlerts, getHistory, createServer } = require("../controllers/serverController");
 
-
-const {
-    getServers,
-    getCPU,
-    getAlerts
-
-} = require("../controllers/serverController");
-
-
-
-// All servers
 router.get("/", getServers);
-
-
-// CPU usage chart
-router.get("/cpu", getCPU);
-
-
-// Server alerts
-router.get("/alerts", getAlerts);
-
-
+router.post("/", createServer);
+router.get("/cpu", getUsage);          // CPU / memory / disk chart data
+router.get("/alerts", getAlerts);      // threshold alerts
+router.get("/:id/history", getHistory); // usage trend for one server
 
 module.exports = router;

@@ -85,3 +85,20 @@ padding:15px;
 border-bottom:1px solid #eee;
 
 }
+
+.summary-boxes{ flex-wrap:wrap; }
+.box{ min-width:210px; }
+.box h1{ font-size:26px; }
+
+.budget-badge{
+padding:6px 12px;
+border-radius:20px;
+font-size:13px;
+font-weight:600;
+color:white;
+}
+.budget-badge.within{ background:#16a34a; }
+.budget-badge.near{ background:#d97706; }
+.budget-badge.over{ background:#dc2626; }
+
+.cost-content td{ color:#111827; }

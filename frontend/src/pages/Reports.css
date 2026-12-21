@@ -111,3 +111,8 @@ transition:.3s;
 background:#1d4ed8;
 
 }
+
+.reports-content .download-btn{ margin-bottom:20px; }
+.reports-content .download-btn:disabled{ opacity:.6; cursor:wait; }
+.report-message{ color:#15803d; margin:0 0 15px; }
+.reports-content td{ color:#111827; }
